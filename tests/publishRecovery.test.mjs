@@ -9,8 +9,8 @@ const execute = promisify(execFile);
 test('reconciles an existing release by verifying downloaded bytes without rebuilding or uploading', async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'official-release-recovery-'));
   try {
-    await mkdir(path.join(root, 'bin')); await mkdir(path.join(root, 'scripts')); await mkdir(path.join(root, 'plugins/weather'), { recursive: true });
-    await writeFile(path.join(root, 'scripts/publish.sh'), await readFile(new URL('../scripts/publish_official_plugin_release.sh', import.meta.url)));
+    await mkdir(path.join(root, 'bin')); await mkdir(path.join(root, 'scripts')); await mkdir(path.join(root, 'apps/weather'), { recursive: true });
+    await writeFile(path.join(root, 'scripts/publish.sh'), await readFile(new URL('../scripts/publish_official_app_release.sh', import.meta.url)));
     const calls = path.join(root, 'calls');
     const commands = {
       node: '#!/bin/sh\ncase "$1" in *resolve_release*) echo weather;; *) echo verify >> "$CALLS";; esac\n',

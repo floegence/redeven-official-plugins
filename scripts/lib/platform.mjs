@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { readJSON, repoRootFrom } from './officialPlugins.mjs';
+import { readJSON, repoRootFrom } from './officialApps.mjs';
 
 const execute = promisify(execFile);
 const root = repoRootFrom(import.meta.url);
@@ -13,7 +13,7 @@ export async function platformCLI(args, options = {}) {
   const prefix = explicit ? [] : ['run', `github.com/floegence/redevplugin/v3/cmd/redevplugin@v${version}`];
   const run = async (arguments_, extraEnvironment = {}) => {
     const result = await execute(command, [...prefix, ...arguments_], { cwd: root, timeout: 600000, maxBuffer: 8 * 1024 * 1024,
-      env: { ...process.env, ...extraEnvironment, GOWORK: 'off', GOTOOLCHAIN: 'go1.27.3+auto', GOPROXY: 'https://proxy.golang.org,direct', GOPRIVATE: '', GONOSUMDB: '' } });
+      env: { ...process.env, ...extraEnvironment, GOWORK: 'off', GOTOOLCHAIN: 'go1.27.5', GOPROXY: 'https://proxy.golang.org,direct', GOPRIVATE: '', GONOSUMDB: '' } });
     return JSON.parse(result.stdout);
   };
   checked ??= run(['version']).then((value) => {

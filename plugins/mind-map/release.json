@@ -1,9 +1,0 @@
-{
-  "schema_version": "redeven.official_plugin_source_release.v1",
-  "channel": "stable",
-  "source_version": "1.4.1",
-  "release_train_tag": "mind-map-v1.4.1",
-  "package_assets": {
-    "ui/assets/mind-map.png": "assets/mind-map.png"
-  }
-}

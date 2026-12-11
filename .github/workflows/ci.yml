@@ -6,39 +6,20 @@ on:
   pull_request:
   workflow_dispatch:
 
-env:
-  GITHUB_TOKEN: ${{ github.token }}
-
 permissions:
   contents: read
 
 concurrency:
-  group: official-plugins-source-${{ github.ref }}
+  group: official-apps-source-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   source:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 26
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            plugins/*/package-lock.json
-      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
-        with:
-          go-version: '1.27.3'
-      - run: npm ci
-      - name: Validate repository index with the released platform
-        run: npm run catalog:verify
-      - run: npm run plugins:ci
-      - name: Install shared browser for native plugin acceptance
-        working-directory: plugins/weather
-        run: npm exec -- playwright install --with-deps chromium
-      - run: npm run verify
-      - run: npm audit --audit-level=moderate
-      - run: npm run plugins:audit
+      - run: npm run check

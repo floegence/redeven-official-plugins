@@ -1,14 +1,14 @@
-# Redeven Official Plugins Repository Guide
+# Redeven Official Apps Repository Guide
 
-This repository is the source of truth for Redeven-maintained official plugins.
+This repository is the source of truth for Redeven-maintained official Apps.
 It does not own the ReDevPlugin platform, Redeven runtime shell, or user-local
-plugin installation state.
+App installation state.
 
 ## Scope
 
-- Maintain official plugin source, plugin UI assets, manifests, tests, package
+- Maintain official App source, UI assets, manifests, tests, package
   scripts, repository index, and release metadata.
-- First-party plugins only. Do not add third-party marketplace, URL install,
+- First-party Apps only. Do not add third-party marketplace, URL install,
   file install, developer mode, ratings, comments, or
   remote recommendation features here.
 - ReDevPlugin platform mechanics stay in released `redevplugin` artifacts.
@@ -43,13 +43,14 @@ plugin installation state.
 Bootstrap example:
 
 ```bash
-BR=feat-first-official-plugin
-WT=../redeven-official-plugins-feat-first-official-plugin
+BR=feat-first-official-app
+WT=../redeven-official-plugins-feat-first-official-app
+MAIN=$(pwd -P)
 git worktree add --orphan -b "$BR" "$WT"
 
 # develop and test in "$WT"
 
-cd /Users/tangjianyin/Downloads/code/redeven-official-plugins
+cd "$MAIN"
 git switch main
 git merge --ff-only "$BR"
 git push -u origin main
@@ -78,13 +79,13 @@ git worktree add -b "$BR" "$WT" origin/main
 - Packaging and validation must use released ReDevPlugin CLI/SDK/contract
   artifacts. The default CLI command should be a released module invocation such
   as `go run github.com/floegence/redevplugin/v3/cmd/redevplugin@v3.24.0`.
-- If a plugin needs a platform capability that is not available in a released
+- If an App needs a platform capability that is not available in a released
   ReDevPlugin artifact, add and release it upstream before relying on it here.
 
 ## TDD And Local Gate
 
 - Write or update tests before implementing behavior.
-- Keep plugin source, manifest, repository index, README, tests, and generated
+- Keep App source, manifest, repository index, README, tests, and generated
   release metadata semantically aligned.
 - Before every commit, run:
 
@@ -94,39 +95,39 @@ npm run check
 npm run catalog:verify
 ```
 
-- Before publishing a plugin artifact, also run its package-specific build and
+- Before publishing an App artifact, also run its package-specific build and
   the generic packager:
 
 ```bash
-npm run build:<plugin-name>
-node scripts/build_official_plugin.mjs <plugin-name>
+npm run build:<app-name>
+node scripts/build_official_app.mjs <app-name>
 ```
 
-Every `plugins/*/manifest.json` plus `release.json` pair is a discovered plugin
-source. Each plugin package must expose `build`, `build:release`, `test`, and
-`typecheck`; plugin-specific release work such as a canonical Worker build must
+Every `apps/*/manifest.json` plus `release.json` pair is a discovered App
+source. Each App package must expose `build`, `build:release`, `test`, and
+`typecheck`; App-specific release work such as a canonical Worker build must
 stay behind that package interface. Shared repository tags are globally unique,
-must match exactly one discovered plugin, and may publish only that plugin's
-exact release assets. Markets select the ordinary package in each independent plugin tag namespace.
+must match exactly one discovered App, and may publish only that App's exact
+release assets. Markets select the ordinary package in each independent App tag namespace.
 
-Editable manifests use `redevplugin.source.v1` and `plugin.slug`; discovery entries
-use the same slug. Neither declares a repository ID, publisher ID or full plugin ID.
+Editable manifests use `redevplugin.source.v2` and `app.slug`; discovery entries
+use the same slug in `apps[]`. Neither declares a repository ID, publisher ID or full app ID.
 Local builds run the released `build` pipeline offline. Release builds use
 `build --release`, which resolves GitHub and compiles identity and bindings before
 any Worker/UI build or hash. Generated files remain ignored; builds never rewrite
-source or the index. Official and community plugins follow the same rule.
+source or the index. Official and community Apps follow the same rule.
 
 The generic packager builds deterministic ordinary `.redevplugin` packages using
-released ReDevPlugin CLI artifacts. Publication builds through each plugin's
+released ReDevPlugin CLI artifacts. Publication builds through each App's
 `build:release` script, inspects the exact package, publishes package and checksum
-metadata, then downloads and verifies the exact bytes. No plugin signing inputs,
+metadata, then downloads and verifies the exact bytes. No App signing inputs,
 external-signer steps, trust roots, or release-reference files are used. Existing
 public tags and release artifacts remain immutable history. The source repository
 must not retain obsolete signing inputs merely to support old releases.
 
 The repository index is the only discovery declaration. Market presentation comes
 from the released platform package inspection. Do not create a second catalog or
-invent fallback descriptions from plugin names.
+invent fallback descriptions from App names.
 
 ## Maintained Content
 
@@ -135,18 +136,18 @@ invent fallback descriptions from plugin names.
 - Package checksums and notices are generated by release
   scripts. Do not hand-edit artifact hashes.
 - Remove obsolete test fixtures, scripts, and catalog entries in the same change
-  that removes the plugin behavior they described.
-- An empty `plugins/` directory and empty repository index are valid. Do not
-  keep retired plugin source, release-train directories, or publication
+  that removes the App behavior they described.
+- An empty `apps/` directory and empty repository index are valid. Do not
+  keep retired App source, release-train directories, or publication
   workflows merely to make the repository non-empty. Historical Git tags and
   immutable releases are audit evidence, not current catalog inputs.
 
 ## Presentation Authority
 
-- Official plugin package identity and presentation evidence live only in the
-  verified current package manifest. Source uses `redevplugin.source.v1` and the
-  released compiler produces `redevplugin.manifest.v9`;
-  do not maintain a second plugin name, Surface label, Setting label, or option
+- Official App package identity and presentation evidence live only in the
+  verified current package manifest. Source uses `redevplugin.source.v2` and the
+  released compiler produces `redevplugin.manifest.v10`;
+  do not maintain a second App name, Surface label, Setting label, or option
   label in catalog declarations, migration SQL, host code, or release
   automation.
 - The repository index declares package locations and release namespaces only;

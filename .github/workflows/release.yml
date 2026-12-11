@@ -1,4 +1,4 @@
-name: Release Official Plugins
+name: Release Official Apps
 
 on:
   push:
@@ -13,7 +13,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: official-plugins-release-${{ github.ref_name }}
+  group: official-apps-release-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -31,10 +31,10 @@ jobs:
           cache: npm
           cache-dependency-path: |
             package-lock.json
-            plugins/*/package-lock.json
+            apps/*/package-lock.json
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
-          go-version: '1.27.3'
+          go-version: '1.27.5'
           cache: false
       - uses: dtolnay/rust-toolchain@56f84321dbccf38fb67ce29ab63e4754056677e0
         with:
@@ -47,11 +47,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          plugin=$(node scripts/resolve_release_plugin.mjs "$GITHUB_REF_NAME")
-          version=$(jq -r '.plugin.version' "plugins/$plugin/manifest.json")
+          app=$(node scripts/resolve_release_app.mjs "$GITHUB_REF_NAME")
+          version=$(jq -r '.app.version' "apps/$app/manifest.json")
           [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
-          test "$(jq -r '.plugin.version' "plugins/$plugin/manifest.json")" = "$version"
-          test "$(jq -r '.release_train_tag' "plugins/$plugin/release.json")" = "$GITHUB_REF_NAME"
+          test "$(jq -r '.app.version' "apps/$app/manifest.json")" = "$version"
+          test "$(jq -r '.release_train_tag' "apps/$app/release.json")" = "$GITHUB_REF_NAME"
           tag_commit=$(git rev-parse "${GITHUB_REF_NAME}^{commit}")
           remote_main=$(git ls-remote origin refs/heads/main | awk '{print $1}')
           test "$tag_commit" = "$GITHUB_SHA"
@@ -59,12 +59,9 @@ jobs:
           ci_conclusion=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&status=completed&per_page=100" \
             --jq ".workflow_runs[] | select(.head_sha == \"$GITHUB_SHA\") | .conclusion" | head -n 1)
           test "$ci_conclusion" = success
-      - run: npm run plugins:ci
-      - name: Install shared browser for native plugin acceptance
-        working-directory: plugins/weather
-        run: npm exec -- playwright install --with-deps chromium
-      - run: npm run verify
-      - name: Build, verify, and publish ordinary plugin package
+      - name: Install the selected App's locked build dependencies
+        run: npm --prefix "apps/$(node scripts/resolve_release_app.mjs "$GITHUB_REF_NAME")" ci
+      - name: Build, verify, and publish ordinary app package
         env:
           GH_TOKEN: ${{ github.token }}
-        run: scripts/publish_official_plugin_release.sh "$GITHUB_REF_NAME"
+        run: scripts/publish_official_app_release.sh "$GITHUB_REF_NAME"

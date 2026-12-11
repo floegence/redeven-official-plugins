@@ -1,12 +1,12 @@
 {
-  "schema_version": "redevplugin.repository-index.v1",
+  "schema_version": "redevplugin.repository-index.v2",
   "targets": [
     {
       "ecosystem": "redevplugin",
       "host": "redeven",
-      "plugins": [
+      "apps": [
         {
-          "path": "plugins/mind-map",
+          "path": "apps/mind-map",
           "manifest": "manifest.json",
           "release": {
             "tag_template": "mind-map-v{version}",
@@ -15,7 +15,7 @@
           "slug": "mind-map"
         },
         {
-          "path": "plugins/weather",
+          "path": "apps/weather",
           "manifest": "manifest.json",
           "release": {
             "tag_template": "weather-v{version}",
