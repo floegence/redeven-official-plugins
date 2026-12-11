@@ -704,7 +704,7 @@ function CitySidebar() {
     <div class="sidebar-toolbar"><strong>{message("weather")}</strong>
       <Button variant="ghost" aria-label={message("hideSidebar")} onClick={() => { state.sidebarCollapsed = true; }}>◧</Button>
     </div>
-    <Button variant="outline" class="sidebar-search" onClick={() => void toggleLocationChooser()}><Search size={15} aria-hidden="true" /><span>{translations().searchPlaceholder}</span></Button>
+    <Button variant="outline" class="sidebar-search" aria-haspopup="dialog" aria-expanded={state.chooserOpen} onClick={() => void toggleLocationChooser()}><Search size={15} aria-hidden="true" /><span>{translations().searchPlaceholder}</span></Button>
     <nav class="city-list"><For each={state.favorites}>{(location) => <div class="city-entry"><button type="button" class={"city-card " + weatherClass(state.cityForecasts[location.id]?.current)}
       data-city-id={location.id} aria-pressed={(state.pendingLocation ?? state.selected)?.id === location.id}
       aria-busy={state.pendingLocation?.id === location.id} onClick={() => void openLocation(location.id)}>
@@ -721,7 +721,7 @@ function CitySidebar() {
 function WeatherToolbar() {
   return <div class="weather-toolbar">
     <Show when={state.sidebarCollapsed}><Button variant="ghost" aria-label={message("toggleSidebar")} onClick={() => { state.sidebarCollapsed = false; }}>◧</Button></Show>
-    <Button variant="outline" aria-label={translations().chooseLocation} aria-expanded={state.chooserOpen}
+    <Button variant="outline" aria-label={translations().chooseLocation} aria-haspopup="dialog" aria-expanded={state.chooserOpen}
       onClick={() => void toggleLocationChooser()}>{state.selected ? localizedLocation(state.selected, state.locale).name : translations().chooseLocation} <span aria-hidden="true">⌄</span></Button>
     <p class="weather-progress" role="status"><Show when={state.pendingLocation && !state.chooserOpen}>{pendingLocationLabel(translations())}</Show></p>
     <Button variant="ghost" aria-label={state.busy === "forecast" && !state.pendingLocation ? translations().refreshing : translations().refresh}

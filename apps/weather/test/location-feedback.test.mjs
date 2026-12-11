@@ -164,6 +164,24 @@ test('cached switches paint immediately while only the latest queued city commit
   assert.equal((await pending(page)).length,0);
 });
 
+test('both city picker controls announce the dialog and track keyboard dismissal', async (t) => {
+  const page = await ready(t);
+  const sidebar = page.locator('.sidebar-search');
+  const toolbar = page.getByRole('button', { name: 'Choose location', exact: true });
+  for (const control of [sidebar, toolbar]) {
+    assert.equal(await control.getAttribute('aria-haspopup'), 'dialog');
+    assert.equal(await control.getAttribute('aria-expanded'), 'false');
+  }
+  await sidebar.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog');
+  await dialog.waitFor();
+  for (const control of [sidebar, toolbar]) assert.equal(await control.getAttribute('aria-expanded'), 'true');
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  for (const control of [sidebar, toolbar]) assert.equal(await control.getAttribute('aria-expanded'), 'false');
+});
+
 test('failed city requests keep prior content, permit retry, and restore focus on Escape',async(t)=>{
   const page=await ready(t);const dialog=await chooser(page);await city(dialog,'singapore');await settle(page,{fail:true});
   await dialog.locator('.chooser-status.error').waitFor();assert.equal(await page.getByTestId('place-name').textContent(),'Beijing');

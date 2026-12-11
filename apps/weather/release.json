@@ -1,8 +1,8 @@
 {
   "schema_version": "redeven.official_app_source_release.v1",
   "channel": "stable",
-  "source_version": "1.5.0",
-  "release_train_tag": "weather-v1.5.0",
+  "source_version": "1.5.1",
+  "release_train_tag": "weather-v1.5.1",
   "package_assets": {
     "ui/assets/weather.png": "assets/weather.png"
   }

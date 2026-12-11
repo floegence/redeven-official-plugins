@@ -52,7 +52,7 @@ describe('official App repository contract', () => {
     assert.equal(weather.name, 'weather');
     assert.equal(weather.manifest.schema_version, 'redevplugin.source.v2');
     assert.equal(weather.manifest.app.slug, 'weather');
-    assert.equal(weather.manifest.app.version, '1.5.0');
+    assert.equal(weather.manifest.app.version, '1.5.1');
     assert.equal('plugin' in weather.manifest, false);
     assert.deepEqual(weather.manifest.permissions, ['network.client']);
     assert.deepEqual(weather.manifest.api.required_features, ['net.http.v1', 'surface.presentation.v1']);
@@ -87,7 +87,7 @@ describe('official App repository contract', () => {
 
   it('resolves each global release tag to exactly one app', async () => {
     const sources = await loadAllAppSources(repoRoot);
-    assert.equal(resolveAppForReleaseTag(sources, 'weather-v1.5.0').name, 'weather');
+    assert.equal(resolveAppForReleaseTag(sources, 'weather-v1.5.1').name, 'weather');
     assert.equal(resolveAppForReleaseTag(sources, 'mind-map-v1.5.0').name, 'mind-map');
     assert.throws(() => resolveAppForReleaseTag(sources, 'v9.9.9'), /exactly one app/u);
 
